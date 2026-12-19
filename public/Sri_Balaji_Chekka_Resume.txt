@@ -1,0 +1,25 @@
+SRI BALAJI CHEKKA
+B.Tech Electronics and Communication Engineering — 2nd Year
+
+PROFILE
+Electronics and Communication Engineering student interested in embedded systems,
+IoT, electronics, hardware development, PCB design, and practical technology projects.
+
+CURRENT LEARNING
+- KiCad: PCB design and schematic development
+- Wokwi: ESP32 and microcontroller simulation
+- Tinkercad: Electronics circuit simulation and prototyping
+
+PROJECTS
+1. ESP32 Health Band with Interactive Dashboard
+   Prototype concept focused on sensor data collection, ESP32 integration,
+   dashboard-based monitoring, and wireless data flow.
+
+2. Smart Drainage Level Detection System
+   IoT concept focused on water-level detection, threshold-based condition
+   monitoring, and alert/dashboard ideas.
+
+CONTACT
+Email:chekkabalaji999@gmail.com
+GitHub: https://github.com/25e51a0411-arch
+LinkedIn: https://www.linkedin.com/in/sri-balaji-chekka-37968037b/

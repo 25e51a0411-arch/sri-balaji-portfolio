@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+  background-image:
+    linear-gradient(to right, #eef1f6 1px, transparent 1px),
+    linear-gradient(to bottom, #eef1f6 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@layer components {
+  .shell { @apply mx-auto w-full max-w-6xl px-6 sm:px-10; }
+  .label { @apply font-mono text-[11px] uppercase tracking-[0.22em] text-navy/55; }
+  .pill { @apply inline-flex items-center gap-2 rounded-full border border-navy px-5 py-2.5 text-sm transition duration-300 hover:-translate-y-0.5 hover:bg-navy hover:text-white; }
+  .pill-solid { @apply inline-flex items-center gap-2 rounded-full border border-navy bg-navy px-5 py-2.5 text-sm text-white transition duration-300 hover:-translate-y-0.5 hover:bg-burgundy hover:border-burgundy; }
+  .field { @apply w-full rounded-none border-0 border-b border-navy/30 bg-transparent px-0 py-3 text-base outline-none transition placeholder:text-navy/35 focus:border-burgundy; }
+}
+@keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.mq { animation: mq 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .mq { animation: none; } }
