@@ -2,10 +2,22 @@ export const projects = [
   {
     slug: "esp32-health-band",
     number: "01",
-    title: "ESP32 Health Monitoring Band",
+    title: "Health Band: Smart Assistant for the Elderly",
     short: "An ESP32 wearable for elderly care with fall detection, vital-sign estimates and an interactive monitoring dashboard.",
+    category: "Wearable & health IoT",
     status: "Prototype, tested with simulated inputs",
     image: "/projects/band-overview.webp",
+    imageGenerated: true,
+    // Real photo slots: drop these files into public/projects/photos/ and they appear automatically.
+    cover: "/projects/photos/health-band-cover.jpg",
+    coverPosition: "center",
+    photos: [
+      { file: "health-band-assembled.jpg", title: "Assembled prototype", caption: "The health band prototype." },
+      { file: "health-band-esp32.jpg", title: "ESP32 board", caption: "The ESP32 development board." },
+      { file: "health-band-max30102.jpg", title: "MAX30102 sensor", caption: "Pulse oximeter and heart-rate sensor." },
+      { file: "health-band-mpu6050.jpg", title: "MPU6050", caption: "3-axis accelerometer used for fall detection." },
+      { file: "health-band-oled.jpg", title: "OLED display", caption: "The wearer display." },
+    ],
     imageAlt: "Illustration of the health band on a wrist beside the guardian dashboard on a phone",
     tags: ["ESP32", "MAX30102", "MPU6050", "DS18B20", "Web dashboard"],
     team: "Problem Based Learning project at HITAM, built with M Shiva Sanjeev.",
@@ -35,22 +47,33 @@ export const projects = [
   {
     slug: "smart-drainage-level-detection",
     number: "02",
-    title: "Smart Drainage Level Detection System",
+    title: "Intelligent Drain Blockage Early Warning System",
     short: "An IoT monitoring concept for detecting drainage water levels and identifying overflow conditions.",
+    category: "Water & environment IoT",
     status: "Concept / Prototype Planning",
     image: "/projects/drainage-chamber.webp",
-    imageAlt: "Concept illustration of a drainage chamber with a level sensor and ESP32 node",
+    imageGenerated: true,
+    imageAlt: "Concept illustration of a drainage chamber with a level sensor",
+    cover: "/projects/photos/drain-cover.jpg",
+    coverPosition: "center",
+    photos: [
+      { file: "drain-assembled.jpg", title: "Assembled prototype", caption: "The drain monitoring prototype." },
+      { file: "drain-arduino-uno.jpg", title: "Arduino Uno", caption: "The microcontroller board." },
+      { file: "drain-ultrasonic.jpg", title: "Ultrasonic sensor", caption: "Measures the distance to the water surface." },
+      { file: "drain-flow-sensor.jpg", title: "Water flow sensor", caption: "Measures how fast water is moving." },
+      { file: "drain-wiring.jpg", title: "Electronic connections", caption: "Wiring between the sensors and the Arduino." },
+    ],
     problem: "Rising water in a drain can overflow before anyone notices.",
     objective: "Classify the drainage water level as normal, warning or overflow so a possible overflow can be noticed early.",
-    solution: "A level sensor and microcontroller that classify the level as normal, warning or overflow.",
-    tags: ["IoT", "Water Level", "ESP32", "Monitoring"],
+    solution: "An Arduino Uno reads an ultrasonic level sensor and a water flow sensor and classifies the drain as normal, warning or overflow risk.",
+    tags: ["IoT", "Arduino Uno", "Ultrasonic sensor", "Water flow sensor"],
 
     overview:
       "This project focuses on a smart drainage monitoring concept that detects drainage water levels and identifies possible overflow conditions. It is intended as a practical IoT learning project around sensing, threshold-based decision-making, and status monitoring.",
 
     highlights: [
       "Water-level detection",
-      "ESP32 / microcontroller-based monitoring",
+      "Arduino Uno based monitoring",
       "Automatic condition detection concept",
       "Alert and notification concept",
       "Real-time monitoring dashboard if implemented",
@@ -58,12 +81,12 @@ export const projects = [
 
     implemented: [
       "Problem definition and threshold-based monitoring logic",
-      "ESP32 / microcontroller-based system planning",
+      "Arduino Uno based system planning",
       "Simulation-first workflow using Wokwi and Tinkercad",
     ],
 
     inProgress: [
-      "Testing water-level sensor input behavior",
+      "Testing ultrasonic and flow sensor input behavior",
       "Designing status states such as normal, warning, and overflow",
       "Planning a simple dashboard or status display",
     ],
@@ -77,8 +100,9 @@ export const projects = [
     ],
 
     components: [
-      "ESP32 / compatible microcontroller",
-      "Water-level sensor or probe",
+      "Arduino Uno",
+      "Ultrasonic sensor",
+      "Water flow sensor",
       "LED / buzzer status indication",
       "Prototype wiring and breadboard",
       "Wokwi or Tinkercad simulation",
@@ -86,7 +110,7 @@ export const projects = [
     ],
 
     architecture: [
-      "Level Sensing",
+      "Ultrasonic + Flow Sensing",
       "Controller Logic",
       "Status Indication",
       "Optional Alert Layer",
@@ -94,7 +118,7 @@ export const projects = [
     ],
 
     working: [
-      "A water-level sensor detects the current drainage level.",
+      "The ultrasonic sensor measures the water level and the flow sensor measures how fast water is moving.",
       "The microcontroller compares the reading against defined thresholds.",
       "The system maps the reading to a status such as normal, warning, or overflow.",
       "The prototype can indicate the condition locally and may later send it to a dashboard.",
@@ -103,19 +127,9 @@ export const projects = [
     visuals: [
       {
         title: "Concept: drainage chamber",
-        caption: "Concept illustration of the intended installation. Sensor type and depth markings are illustrative; the design is not final.",
+        caption: "Concept illustration of the intended installation. It shows an ESP32 node and depth markings for illustration only; the build uses an Arduino Uno.",
         image: "/projects/drainage-chamber.webp",
         generated: true,
-      },
-      {
-        title: "Circuit diagram (not drawn yet)",
-        caption:
-          "The schematic for this concept has not been drawn yet. It is listed under planned work.",
-      },
-      {
-        title: "Physical setup (not built yet)",
-        caption:
-          "No physical prototype exists yet. Field testing with a drainage model is planned.",
       },
     ],
 

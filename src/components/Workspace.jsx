@@ -1,23 +1,67 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Copy, Github, Linkedin, Mail } from "lucide-react";
+import { siteConfig } from "../config/site";
+import { projects } from "../data/projects";
+import { skillGroups } from "../data/skills";
+import { achievements } from "../data/achievements";
+import { useToast } from "../lib/toast";
+import { copyText } from "../lib/copy";
+import AwardsScene from "./AwardsScene";
 
+const pins = Array.from({ length: 9 }, (_, i) => 116 + i * 12.5);
+const folders = new Set(achievements.map((a) => a.group)).size;
+const first = projects[0];
 const spots = [
-  { x: 48.9, y: 48, t: "IoT dashboard", d: "Where sensor readings become charts and plain-language status, like the health band's guardian dashboard." },
-  { x: 77.2, y: 57.7, t: "Laptop", d: "Writing and testing microcontroller code." },
-  { x: 18.9, y: 66.9, t: "ESP32 development board", d: "The microcontroller behind both of my projects." },
-  { x: 29.1, y: 66.5, t: "PCB layout", d: "Learning schematic capture and board layout in KiCad." },
-  { x: 17.2, y: 32.7, t: "Breadboard prototype", d: "Trying circuits out on a breadboard, or in Wokwi and Tinkercad, before committing to hardware." },
-  { x: 89.8, y: 66.3, t: "Sensors", d: "Temperature, motion and optical sensing parts, such as those used in the health band." },
-  { x: 78.3, y: 20.2, t: "Circuit diagram", d: "Wiring diagrams that document how each prototype is connected." },
+  { x: 48.9, y: 46, t: "Projects", d: `${projects.length} projects`, to: "/#projects" },
+  { x: 77.2, y: 55, t: "Skills", d: `${skillGroups.length} groups`, to: "/#skills" },
+  { x: 18.9, y: 66.9, t: "ESP32 board", d: "Used in the health band", to: `/projects/${first.slug}` },
+  { x: 29.1, y: 66.5, t: "PCB design", d: "Learning KiCad", to: "/#skills" },
+  { x: 17.2, y: 32.7, t: "Prototyping", d: "Wokwi and Tinkercad", to: "/#skills" },
+  { x: 89.8, y: 66.3, t: "Sensors", d: "MAX30102, MPU6050, DS18B20", to: `/projects/${first.slug}` },
+  { x: 78.3, y: 20.2, t: "Say hi", d: "Pick a way to reach me", hi: true },
+  { x: 82.8, y: 81, t: "Achievements", d: `${folders} folders`, awards: true },
 ];
 
-export default function Workspace() {
-  const [a, setA] = useState(0);
-  const pins = Array.from({ length: 9 }, (_, i) => 116 + i * 12.5);
+function Popover({ s, onAwards }) {
+  const toast = useToast();
+  const right = s.x > 60;
+  return (
+    <motion.div initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.96 }} transition={{ duration: 0.22 }}
+      className="absolute z-30 w-52 rounded-xl border border-line bg-card p-3.5 shadow-[0_16px_40px_-18px_rgb(var(--ink)/.5)]"
+      style={{ left: `${s.x}%`, top: `${s.y}%`, transform: `translate(${right ? "-100%" : "0"}, 14px)`, marginLeft: right ? 14 : -14 }}>
+      <div className="flex items-start justify-between gap-3">
+        <div><p className="font-display text-base font-medium leading-tight">{s.t}</p><p className="mt-0.5 text-xs text-mute">{s.d}</p></div>
+        {s.to && <Link to={s.to} aria-label={`Open ${s.t}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-paper transition hover:bg-burgundy"><ArrowUpRight size={15} /></Link>}
+        {s.awards && <button type="button" onClick={onAwards} aria-label="Open achievements" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-paper transition hover:bg-burgundy"><ArrowUpRight size={15} /></button>}
+      </div>
+      {s.hi && (
+        <div className="mt-3 flex gap-2">
+          <a href={siteConfig.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-8 w-8 place-items-center rounded-full border border-ink/25 transition hover:border-burgundy hover:text-burgundy"><Linkedin size={14} /></a>
+          <a href={siteConfig.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-8 w-8 place-items-center rounded-full border border-ink/25 transition hover:border-burgundy hover:text-burgundy"><Github size={14} /></a>
+          <a href={`mailto:${siteConfig.email}`} aria-label="Send email" className="grid h-8 w-8 place-items-center rounded-full border border-ink/25 transition hover:border-burgundy hover:text-burgundy"><Mail size={14} /></a>
+          <button type="button" aria-label="Copy email address" onClick={() => copyText(siteConfig.email).then((ok) => toast(ok ? "Email copied!" : "Could not copy. Select the address manually.", ok ? "ok" : "err"))} className="grid h-8 w-8 place-items-center rounded-full border border-ink/25 transition hover:border-burgundy hover:text-burgundy"><Copy size={14} /></button>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+export default function Workspace({ cats, cat, setCat }) {
+  const [open, setOpen] = useState(null), [awards, setAwards] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && setOpen(null);
+    const out = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(null); };
+    addEventListener("keydown", k); addEventListener("pointerdown", out);
+    return () => { removeEventListener("keydown", k); removeEventListener("pointerdown", out); };
+  }, []);
+  const goWorks = (c) => { setCat(c); document.getElementById("projects") && (window.__lenis ? window.__lenis.scrollTo(document.getElementById("projects"), { offset: -64 }) : document.getElementById("projects").scrollIntoView({ behavior: "smooth" })); };
   return (
     <div>
-      <div className="relative mx-auto max-w-4xl">
-        <svg viewBox="0 0 900 520" className="w-full" role="img" aria-label="Illustrated electronics workspace with a monitor showing a dashboard, a laptop, an ESP32 board, a PCB, a breadboard and sensors">
+      <div ref={box} className="scene relative mx-auto max-w-4xl" onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(null)}>
+        <svg viewBox="0 0 900 520" className="w-full" role="img" aria-label="Illustrated electronics workspace: a monitor with a dashboard, a laptop, an ESP32 board, a PCB, a breadboard, sensors and a filing cabinet. The marked objects are interactive.">
           {/* light */}
           <line x1="470" y1="0" x2="470" y2="70" stroke="#17233d" />
           <polygon points="440,70 500,70 515,95 425,95" fill="#17233d" />
@@ -60,25 +104,27 @@ export default function Workspace() {
           {/* sensors */}
           <rect x="797" y="322" width="12" height="46" rx="6" fill="#1f2a44" /><path d="M800 368v8M803 368v10M806 368v8" stroke="#17233d" strokeWidth="1.5" />
           <circle cx="824" cy="352" r="11" fill="#5a1b2e" /><circle cx="824" cy="352" r="4" fill="#cfe2f3" />
+          {/* filing cabinet */}
+          <rect x="690" y="384" width="112" height="78" rx="4" fill="#3a4766" /><rect x="698" y="392" width="96" height="30" rx="3" fill="#4a5a7e" /><rect x="698" y="428" width="96" height="28" rx="3" fill="#4a5a7e" />
+          <rect x="732" y="403" width="28" height="5" rx="2.5" fill="#cfe2f3" /><rect x="732" y="439" width="28" height="5" rx="2.5" fill="#cfe2f3" />
           {/* mug */}
           <rect x="560" y="344" width="22" height="26" rx="3" fill="#fff" stroke="#17233d" strokeWidth="2" />
+        
         </svg>
-
         {spots.map((s, i) => (
-          <button key={s.t} type="button" onClick={() => setA(i)} onMouseEnter={() => setA(i)} onFocus={() => setA(i)}
-            aria-label={`${i + 1}. ${s.t}`} aria-pressed={a === i}
-            className="group absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-burgundy font-mono text-[11px] text-white ring-2 ring-white transition hover:scale-110 aria-pressed:bg-navy"
-            style={{ left: `${s.x}%`, top: `${s.y}%` }}>
-            <span className="absolute inset-0 animate-ping rounded-full bg-burgundy/40 group-aria-pressed:hidden motion-reduce:hidden" aria-hidden="true" />
-            <span className="relative">{i + 1}</span>
+          <button key={s.t} type="button" onClick={() => setOpen(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)} onFocus={() => setOpen(i)} aria-expanded={open === i} aria-label={`${s.t}: ${s.d}`}
+            className="group absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-burgblock text-[11px] font-medium text-white ring-2 ring-paper transition hover:scale-110" style={{ left: `${s.x}%`, top: `${s.y}%` }}>
+            <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-burgblock/40 motion-reduce:hidden" /><span className="relative">{i + 1}</span>
           </button>
         ))}
+        <AnimatePresence>{open !== null && <Popover key={open} s={spots[open]} onAwards={() => { setOpen(null); setAwards(true); }} />}</AnimatePresence>
       </div>
-      <div className="mx-auto mt-6 max-w-xl border border-navy/20 bg-white p-5 text-center" aria-live="polite">
-        <p className="label">{String(a + 1).padStart(2, "0")} · on my desk</p>
-        <p className="mt-1 font-display text-lg">{spots[a].t}</p>
-        <p className="mt-1 text-sm text-navy/70">{spots[a].d}</p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Show projects by category">
+        {cats.map((c) => (
+          <button key={c} type="button" onClick={() => goWorks(c)} aria-pressed={cat === c} className={`rounded-full border px-4 py-2 text-sm transition ${cat === c ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-burgundy hover:text-burgundy"}`}>{c}</button>
+        ))}
       </div>
+      <AwardsScene open={awards} onClose={() => setAwards(false)} />
     </div>
   );
 }
