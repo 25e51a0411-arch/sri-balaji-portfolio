@@ -1,3 +1,5 @@
+import { has } from "../lib/assets";
+
 export const siteConfig = {
   name: "Sri Balaji Chekka",
   role: "B.Tech ECE Student",
@@ -11,7 +13,8 @@ export const siteConfig = {
   college: "HITAM",
 
   // Replace with your real resume PDF when ready.
-  resumeUrl: "/Sri_Balaji_Chekka_Resume.txt",
+  // Add public/Sri_Balaji_Chekka_Resume.pdf and rebuild; it replaces the TXT automatically.
+  resumeUrl: has("/Sri_Balaji_Chekka_Resume.pdf") ? "/Sri_Balaji_Chekka_Resume.pdf" : "/Sri_Balaji_Chekka_Resume.txt",
 
   // Put a photo in /public and set e.g. "/me.jpg". Blank shows your initials.
   photoUrl: "/images/profile.jpg",
@@ -23,9 +26,11 @@ export const siteConfig = {
 };
 
 export const navItems = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
+  { id: "home", label: "home" },
+  { id: "about", label: "about" },
+  { id: "skills", label: "skills" },
+  { id: "projects", label: "projects" },
+  { id: "experience", label: "experience" },
+  { id: "achievements", label: "achievements" },
+  { id: "contact", label: "contact" },
 ];

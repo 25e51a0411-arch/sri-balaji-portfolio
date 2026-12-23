@@ -1,60 +1,87 @@
-import { useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { useState } from "react";
 import Magnetic from "./Magnetic";
+import { Send } from "lucide-react";
 import { siteConfig } from "../config/site";
-import { useToast } from "../lib/toast";
 
-const empty = { name: "", email: "", subject: "", message: "" };
-const validate = (f) => {
-  const e = {};
-  if (f.name.trim().length < 2) e.name = "Enter your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Enter a valid email address, like name@example.com.";
-  if (f.message.trim().length < 10) e.message = "Write at least 10 characters so I know what you need.";
-  return e;
+const emptyForm = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
 };
 
 export default function ContactForm() {
-  const [form, setForm] = useState(empty), [errors, setErrors] = useState({}), [status, setStatus] = useState("idle");
-  const toast = useToast(), refs = { name: useRef(), email: useRef(), message: useRef() };
-  const update = (e) => { const next = { ...form, [e.target.name]: e.target.value }; setForm(next); if (errors[e.target.name]) setErrors(validate(next)); };
+  const [form, setForm] = useState(emptyForm);
+  const [status, setStatus] = useState("idle");
 
-  async function submit(e) {
-    e.preventDefault();
-    const errs = validate(form); setErrors(errs);
-    const bad = ["name", "email", "message"].find((k) => errs[k]);
-    if (bad) { refs[bad].current?.focus(); return; }
+  const update = (event) => {
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value,
+    });
+  };
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setStatus("sending");
+
     if (siteConfig.formspreeEndpoint) {
-      setStatus("sending");
       try {
-        const r = await fetch(siteConfig.formspreeEndpoint, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(form) });
-        if (!r.ok) throw new Error();
-        setStatus("sent"); setForm(empty); toast("Message sent. Thanks!");
-      } catch { setStatus("error"); toast("Message not sent. Try email instead.", "err"); }
-    } else {
-      // No email service is configured, so this opens the visitor's email app. Nothing is sent until they press send there.
-      const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
-      location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent(form.subject || `Message from ${form.name}`)}&body=${body}`;
-      setStatus("mailto");
+        const response = await fetch(siteConfig.formspreeEndpoint, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(form),
+        });
+
+        if (!response.ok) throw new Error("Form submission failed");
+
+        setForm(emptyForm);
+        setStatus("sent");
+      } catch {
+        setStatus("error");
+      }
+
+      return;
     }
+
+    const subject = encodeURIComponent(
+      form.subject || `Portfolio message from ${form.name}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
+    );
+
+    window.location.assign(
+      `mailto:${siteConfig.email}?subject=${subject}&body=${body}`
+    );
+
+    setStatus("mailto");
   }
-  const msg = { sending: "Sending…", sent: "Your message was sent.", error: `Could not send. Please email ${siteConfig.email} directly.`, mailto: "Your email app should open with this message ready. It is sent only when you press send there." }[status];
-  const F = ({ id, label, type = "text", area, ph, auto }) => (
-    <label className="block" htmlFor={id}>
-      <span className="fl text-sm transition-colors">{label}</span>
-      {area
-        ? <textarea id={id} name={id} ref={refs[id]} rows={5} value={form[id]} onChange={update} placeholder={ph} aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `${id}-e` : undefined} className="field mt-1.5 resize-none" />
-        : <input id={id} name={id} ref={refs[id]} type={type} value={form[id]} onChange={update} placeholder={ph} autoComplete={auto} spellCheck={false} aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `${id}-e` : undefined} className="field mt-1.5" />}
-      <span id={`${id}-e`} className="mt-1 block min-h-[1.25rem] text-sm text-[#c0392b]" role="alert">{errors[id]}</span>
-    </label>
-  );
+
+  const inputClass =
+    "w-full rounded-none border border-ink/15 bg-white/70 px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-ink dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-white";
+
+  const stateMsg = {
+    sending: "Sending…",
+    sent: "Thanks — your message was sent.",
+    error: `Could not send. Please email ${siteConfig.email} directly.`,
+    mailto: "Your email app should open with the message ready to send.",
+  }[status];
+
   return (
-    <form onSubmit={submit} noValidate>
-      <div className="grid gap-x-5 sm:grid-cols-2"><F id="name" label="Name" ph="Your name…" auto="name" /><F id="email" label="Email" type="email" ph="you@example.com…" auto="email" /></div>
-      <F id="subject" label="Subject" ph="What is this about?…" auto="off" />
-      <F id="message" label="Message" area ph="Tell me about your idea…" />
-      <div className="mt-1 flex flex-wrap items-center gap-4">
-        <Magnetic><button type="submit" disabled={status === "sending"} className="pill-solid disabled:opacity-60" data-cursor-label="Send">{status === "sending" ? "Sending…" : "Send message"} <Send size={14} /></button></Magnetic>
-        <p role="status" className="text-sm text-ink/70">{msg}</p>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block"><span className="label">name</span><input name="name" value={form.name} onChange={update} required autoComplete="name" className="field mt-2" placeholder="Your name" /></label>
+        <label className="block"><span className="label">email</span><input name="email" type="email" value={form.email} onChange={update} required autoComplete="email" className="field mt-2" placeholder="you@example.com" /></label>
+      </div>
+      <label className="block"><span className="label">subject</span><input name="subject" value={form.subject} onChange={update} className="field mt-2" placeholder="What is this about?" /></label>
+      <label className="block"><span className="label">message</span><textarea name="message" rows={5} value={form.message} onChange={update} required className="field mt-2 resize-none" placeholder="Hello…" /></label>
+      <div className="flex flex-wrap items-center gap-4">
+        <Magnetic><button type="submit" disabled={status === "sending"} className="pill-solid disabled:opacity-60">Send message <Send size={14} /></button></Magnetic>
+        <p role="status" className="text-sm text-mute">{stateMsg}</p>
       </div>
     </form>
   );
